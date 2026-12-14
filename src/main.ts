@@ -2,9 +2,10 @@ import "./styles.css";
 import { session } from "./api";
 import { initPwa } from "./pwa";
 import { go, route, startRouter } from "./router";
-import { category, duelResult, home, intro, invite, invitePage, play, result } from "./screens";
+import { category, duelResult, home, intro, invite, invitePage, isNewcomer, play, result, welcome } from "./screens";
 
-route("/", () => import("./duel5").then((d) => d.duelHome()));
+// a newcomer (often from a video) sees one short test first; the full game home comes after
+route("/", (c) => isNewcomer() ? welcome(c.query) : import("./duel5").then((d) => d.duelHome()));
 // the experiments catalogue is reached from the home screen (Məşq et)
 route("/train", () => home());
 route("/match/search", (c) => import("./duel5").then((d) => d.duelSearch(c.query.get("rematch"))));
