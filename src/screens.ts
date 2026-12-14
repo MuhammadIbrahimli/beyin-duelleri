@@ -14,6 +14,7 @@ import { available, loaders } from "./experiments";
 import { CATEGORIES } from "../shared/categories";
 import { go, navGeneration } from "./router";
 import { lastRun, latest, remember } from "./state";
+import { newcomer, pickFirstTest } from "./first-test";
 
 export const app = () => document.getElementById("app")!;
 export const accent = (slug: string) => `--accent: var(--c-exp-${slug})`;
@@ -397,3 +398,28 @@ export async function duelResult(code: string) {
 }
 
 
+
+// ---- first screen for a newcomer -----------------------------------------------
+const HOME_KEY = "bd_home";
+
+/** A newcomer (no finished test on this device, never opened the full home) gets one clear path: test → result → friend. */
+export const isNewcomer = () => newcomer(runsDone(), !!localStorage.getItem(HOME_KEY));
+export const leaveWelcome = () => localStorage.setItem(HOME_KEY, "1");
+
+export function welcome(q: URLSearchParams) {
+  const slug = pickFirstTest(q.get("t"), available);
+  const e = az.experiments[slug as keyof typeof az.experiments];
+  const away = (href: string) => (ev: Event) => { ev.preventDefault(); leaveWelcome(); go(href); };
+  screen(null,
+    h("div", { style: accent(slug) }, icon(slug, 64, "ico intro-ico")),
+    h("h1", null, az.welcome.title),
+    h("ol", { class: "steps" }, ...az.welcome.steps.map((s) => h("li", null, s))),
+    h("div", { class: "actions" },
+      h("a", { class: "btn primary block", href: `/e/${slug}`, "data-link": "" }, az.welcome.start),
+      h("p", { class: "muted", style: "text-align:center;margin:0" }, t("welcome.about", { name: e.name })),
+      h("a", { class: "btn block", href: "/match/search", onclick: away("/match/search") }, az.welcome.live)),
+    h("a", { class: "link", href: "/train", "data-link": "" }, az.welcome.all),
+    h("a", { class: "link", href: "/", onclick: away("/") }, az.welcome.skip),
+    h("p", { class: "muted" }, az.common.notDiagnosis));
+  tint(slug);
+}

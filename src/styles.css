@@ -431,3 +431,7 @@ pre.kit { white-space: pre-wrap; font: inherit; font-size: var(--fs-s); color: v
 .cl-svg { width: min(220px, 80%); height: auto; }
 .cl-opts { display: flex; gap: 12px; justify-content: center; }
 .cl-opt { min-width: 64px; font-size: 1.6rem; }
+
+/* newcomer first screen: three numbered steps */
+ol.steps { margin: 0; padding-left: 1.4em; display: grid; gap: var(--sp-2); font-size: 1.0625rem; }
+ol.steps li::marker { font-weight: 700; color: var(--c-primary); }

@@ -110,6 +110,15 @@ export const az = {
     best: "Ən yaxşı: {n} bal",
     played: "Keçilib",
   },
+  welcome: {
+    title: "Beynini 1 dəqiqədə yoxla, sonra dostunu yarışa çağır.",
+    steps: ["Qısa testi keç.", "Nəticəni gör.", "Dostuna link göndər: o da keçsin, kimin nəticəsi yaxşıdır?"],
+    start: "Testə başla",
+    about: "{name} · təxminən 1 dəqiqə · qeydiyyat lazım deyil",
+    live: "Canlı duel: rəqib axtar",
+    all: "Bütün testlər",
+    skip: "Ana səhifəyə keç",
+  },
   common: {
     start: "Başla",
     back: "Geri",
