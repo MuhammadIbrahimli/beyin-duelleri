@@ -140,9 +140,12 @@ export function duelSearch(rematchWith: string | null) {
   const offer = h("div", { class: "d5-offer", hidden: true });
   const retry = h("button", { class: "btn primary block", hidden: true, onclick: () => {
     retry.hidden = true;
+    solo.hidden = true;
     status.textContent = az.duel5.searching;
     open();
   } }, az.duel5.retry);
+  // when the live search cannot connect, the single tests still work over plain HTTP: offer them instead of a dead end
+  const solo = h("a", { class: "btn block", href: "/train", "data-link": "", hidden: true }, az.duel5.playSolo);
   const cancel = h("button", { class: "btn block", onclick: () => {
     finished = true;
     send({ t: "cancel" });
@@ -150,7 +153,7 @@ export function duelSearch(rematchWith: string | null) {
     go("/");
   } }, az.duel5.cancel);
   const rings = h("div", { class: "d5-rings", "aria-hidden": "true" }, h("i"), h("i"), h("i"), avatar(me()?.nickname ?? ""));
-  screen(null, h("div", { class: "d5-search" }, h("h1", null, rematchWith ? az.duel5.rematch : az.duel5.searchTitle), rings, status, clock, offer, retry, cancel));
+  screen(null, h("div", { class: "d5-search" }, h("h1", null, rematchWith ? az.duel5.rematch : az.duel5.searchTitle), rings, status, clock, offer, retry, solo, cancel));
   onLeave(() => {
     finished = true;
     ws?.close();
@@ -226,6 +229,7 @@ export function duelSearch(rematchWith: string | null) {
       if (finished || sock !== ws) return;
       status.textContent = az.duel5.connLost;
       retry.hidden = false;
+      solo.hidden = false;
     };
   }
 

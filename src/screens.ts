@@ -4,7 +4,7 @@ import { LOVBER_QUESTIONS } from "../config/lovber";
 import { DRM_SETS } from "../config/wordsets";
 import { SHORT_HOST, CHANNEL_LABEL } from "../config/brand";
 import type { CardModel } from "./card/model";
-import { countRun, installOffer } from "./pwa";
+import { countRun, installOffer, runsDone } from "./pwa";
 import { api, me, type FinishResult } from "./api";
 import { burst, countUp, h, mount } from "./dom";
 import { fx } from "./fx";
@@ -77,6 +77,7 @@ const lureNote = (sec: Record<string, number>) =>
 
 export const formatScore = (slug: string, n: number) => {
   if (slug === "eyni-rengdir") return `${n}/3`;
+  if (slug === "cognitive-reflection") return `${n}/5`;
   const u = az.experiments[slug as keyof typeof az.experiments]?.unit;
   return u === "%" ? `${n}%` : u ? `${n} ${u}` : String(n);
 };
@@ -275,8 +276,9 @@ export function result() {
   tint(slug);
   countUp(heroEl, r.points, (n) => String(n));
   if (r.valid && r.level === 4) setTimeout(() => { burst(panel); fx.win(); }, 350);
-  // optional profile (name, city, email): offered once, right after the first finished result
-  if (r.valid && !me()?.profileDone) setTimeout(() => void import("./profile").then((m) => m.openProfileSheet(() => result())), 1500);
+  // optional profile (name, city, email): offered from the second finished result on, so the first result and the
+  // "call a friend" button stay in view for a new player
+  if (r.valid && !me()?.profileDone && runsDone() >= 2) setTimeout(() => void import("./profile").then((m) => m.openProfileSheet(() => result())), 1500);
 }
 
 // ---- invite a friend (create duel) -------------------------------------------

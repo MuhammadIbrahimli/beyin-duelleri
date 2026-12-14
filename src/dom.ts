@@ -42,7 +42,8 @@ export function countUp(el: HTMLElement, to: number, format: (n: number) => stri
   if (reduced() || to < 10) { el.textContent = format(to); return; }
   const t0 = performance.now();
   const tick = (now: number) => {
-    const p = Math.min(1, (now - t0) / ms);
+    // rAF can pass a frame time a little earlier than t0; clamp so the number never goes below zero
+    const p = Math.min(1, Math.max(0, (now - t0) / ms));
     el.textContent = format(Math.round(to * (1 - Math.pow(1 - p, 3))));
     if (p < 1) requestAnimationFrame(tick);
   };
