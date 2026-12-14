@@ -91,18 +91,25 @@ export const REFLECTION_ITEMS: ReflectionItem[] = [
   { options: ["8", "9", "17", "0"], correct: 1, trap: 0 },              // sheep
 ];
 
-export const reflection: Scorer<{ items: number }> = {
-  schedule: () => ({ items: REFLECTION_ITEMS.length }),
+/** `order[i][k]` is the original option shown at position k of item i. The order is shuffled per run (from the seed),
+ *  so the correct answer is not always in the same place. */
+export interface ReflectionSchedule { order: number[][] }
+export const reflection: Scorer<ReflectionSchedule> = {
+  schedule(seed) {
+    const r = rng(seed);
+    return { order: REFLECTION_ITEMS.map((it) => shuffle(r, it.options.map((_, k) => k))) };
+  },
   minDurationMs: () => REFLECTION_ITEMS.length * 2000,
-  publicView: () => ({ items: REFLECTION_ITEMS.map((x) => x.options) }), // the answers stay on the server
-  score(_s, payload) {
+  publicView: (s) => ({ items: REFLECTION_ITEMS.map((x, i) => s.order[i].map((k) => x.options[k])) }), // the answers stay on the server
+  score(s, payload) {
     const a = (payload as { answers?: unknown })?.answers;
     if (!Array.isArray(a) || a.length !== REFLECTION_ITEMS.length) return null;
     if (!a.every((x) => Number.isInteger(x) && x >= -1 && x <= 3)) return null; // -1 = no answer
     let correct = 0, trapped = 0;
     REFLECTION_ITEMS.forEach((it, i) => {
-      if (a[i] === it.correct) correct++;
-      if (a[i] === it.trap) trapped++;
+      const picked = a[i] === -1 ? -1 : s.order[i][a[i]]; // position on screen -> original option
+      if (picked === it.correct) correct++;
+      if (picked === it.trap) trapped++;
     });
     return { primary: correct, secondary: { trapped, items: REFLECTION_ITEMS.length }, valid: true }; // correct answers, higher is better
   },

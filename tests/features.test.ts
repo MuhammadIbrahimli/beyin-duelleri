@@ -559,13 +559,28 @@ describe("card sort, time estimation, cognitive reflection", () => {
 
   it("cognitive reflection: the correct answers score; the trap answers are counted separately; the answers stay on the server", () => {
     const s = reflection.schedule(0);
-    expect(reflection.publicView!(s)).toEqual({ items: REFLECTION_ITEMS.map((x) => x.options) });
-    const right = REFLECTION_ITEMS.map((x) => x.correct);
+    const view = reflection.publicView!(s) as { items: string[][] };
+    // the client sees every option of every item, shuffled, and no answer key
+    view.items.forEach((opts, i) => expect([...opts].sort()).toEqual([...REFLECTION_ITEMS[i].options].sort()));
+    expect(JSON.stringify(view)).not.toContain("correct");
+    const pos = (i: number, original: number) => s.order[i].indexOf(original);
+    const right = REFLECTION_ITEMS.map((x, i) => pos(i, x.correct));
     expect(reflection.score(s, { answers: right })).toMatchObject({ primary: 5, valid: true });
-    const traps = REFLECTION_ITEMS.map((x) => x.trap);
+    const traps = REFLECTION_ITEMS.map((x, i) => pos(i, x.trap));
     expect(reflection.score(s, { answers: traps })).toMatchObject({ primary: 0, secondary: { trapped: 5 } });
     expect(reflection.score(s, { answers: right.map(() => -1) })!.primary).toBe(0);
     expect(reflection.score(s, { answers: [0] })).toBeNull();
+  });
+
+  it("cognitive reflection: the correct answer is not always in the same place", () => {
+    const places = new Set<string>();
+    for (let seed = 1; seed <= 20; seed++) {
+      const s = reflection.schedule(seed);
+      places.add(REFLECTION_ITEMS.map((x, i) => s.order[i].indexOf(x.correct)).join(""));
+      // pressing the same button every time no longer gives a perfect score
+      expect(reflection.score(s, { answers: REFLECTION_ITEMS.map(() => 1) })!.primary).toBeLessThan(5);
+    }
+    expect(places.size).toBeGreaterThan(1);
   });
 });
 

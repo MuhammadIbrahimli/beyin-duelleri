@@ -14,6 +14,7 @@ export function initPwa() {
 }
 
 /** Counts finished valid tests on this device (the install offer waits for the second one). */
+export const runsDone = () => Number(localStorage.getItem(KEY) ?? 0);
 export const countRun = () => localStorage.setItem(KEY, String(Number(localStorage.getItem(KEY) ?? 0) + 1));
 
 /** "Add to home screen" button, shown only after the second finished test and only if the browser offers it. */

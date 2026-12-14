@@ -47,6 +47,7 @@ export const az = {
     noRecent: "Revanş üçün son matç tapılmadı.",
     connLost: "Bağlantı kəsildi.",
     retry: "Yenidən cəhd et",
+    playSolo: "Hələlik tək test oyna",
     rematchWait: "Revanş təklif edildi. Rəqibin cavabı gözlənilir…",
     rematchAsk: "Rəqib revanş istəyir",
     accept: "Qəbul et",
